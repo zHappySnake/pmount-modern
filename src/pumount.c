@@ -345,8 +345,9 @@ main(int argc, char *const argv[])
         return E_EXECUMOUNT;
     }
 
-    /* release LUKS device, if appropriate */
-    luks_release(device, 1);
+    /* Only close dm-crypt mappings that pmount created. */
+    if(luks_has_lockfile(device))
+        luks_release(device, 0);
     free(device);
 
     /* delete mount point */

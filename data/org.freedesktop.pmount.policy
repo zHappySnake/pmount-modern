@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+          "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>pmount</vendor>
+  <vendor_url>https://github.com/pmount-ng/pmount</vendor_url>
+  <icon_name>media-mount</icon_name>
+
+  <!-- Mounting removable media -->
+  <action id="org.freedesktop.pmount.mount">
+    <description>Mount removable media</description>
+    <description xml:lang="de">Wechselmedium einhängen</description>
+    <description xml:lang="fr">Monter un média amovible</description>
+    <message>Authentication is required to mount removable media</message>
+    <message xml:lang="de">Authentifizierung ist erforderlich, um Wechselmedium einzuhängen</message>
+    <message xml:lang="fr">L'authentification est requise pour monter un média amovible</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <!-- Allow users on local console to mount without password -->
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Unmounting media -->
+  <action id="org.freedesktop.pmount.unmount">
+    <description>Unmount removable media</description>
+    <description xml:lang="de">Wechselmedium aushängen</description>
+    <description xml:lang="fr">Démonter un média amovible</description>
+    <message>Authentication is required to unmount removable media</message>
+    <message xml:lang="de">Authentifizierung ist erforderlich, um Wechselmedium auszuhängen</message>
+    <message xml:lang="fr">L'authentification est requise pour démonter un média amovible</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <!-- Allow unmounting own mount or user on active seat -->
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Unmount other users' media (requires auth) -->
+  <action id="org.freedesktop.pmount.unmount-other">
+    <description>Unmount media mounted by other users</description>
+    <description xml:lang="de">Wechselmedium eines anderen Benutzers aushängen</description>
+    <description xml:lang="fr">Démonter un média monté par d'autres utilisateurs</description>
+    <message>Authentication is required to unmount media mounted by other users</message>
+    <message xml:lang="de">Authentifizierung ist erforderlich, um Wechselmedium eines anderen Benutzers auszuhängen</message>
+    <message xml:lang="fr">L'authentification est requise pour démonter un média monté par d'autres utilisateurs</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Forcing filesystem check before mount -->
+  <action id="org.freedesktop.pmount.fsck">
+    <description>Check filesystem before mounting</description>
+    <description xml:lang="de">Dateisystem vor dem Einhängen prüfen</description>
+    <description xml:lang="fr">Vérifier le système de fichiers avant le montage</description>
+    <message>Authentication is required to check filesystem before mounting</message>
+    <message xml:lang="de">Authentifizierung ist erforderlich, um Dateisystem vor dem Einhängen zu prüfen</message>
+    <message xml:lang="fr">L'authentification est requise pour vérifier le système de fichiers avant le montage</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <!-- Loopback mounting -->
+  <action id="org.freedesktop.pmount.loop">
+    <description>Mount image files using loopback</description>
+    <description xml:lang="de">Abbild-Dateien über Loopback einhängen</description>
+    <description xml:lang="fr">Monter les fichiers images via loopback</description>
+    <message>Authentication is required to mount image files</message>
+    <message xml:lang="de">Authentifizierung ist erforderlich, um Abbild-Dateien einzuhängen</message>
+    <message xml:lang="fr">L'authentification est requise pour monter les fichiers images</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <!-- Stricter for loopback due to security considerations -->
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+</policyconfig>

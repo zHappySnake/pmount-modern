@@ -113,7 +113,79 @@ read_number_colon_number(const char *file, unsigned char *first,
 int
 assert_dir(const char *dir, int create_stamp)
 {
-    return assert_dir_at(AT_FDCWD, dir, create_stamp);
+    char *path, *cursor;
+    int dirfd;
+
+    path = strdup(dir);
+    if(!path) {
+        perror("strdup");
+        return -1;
+    }
+
+    get_root();
+    get_groot();
+
+    cursor = path;
+    while(*cursor) {
+        char saved;
+
+        while(*cursor == '/')
+            ++cursor;
+        while(*cursor && *cursor != '/')
+            ++cursor;
+
+        saved = *cursor;
+        *cursor = 0;
+
+        if(*path) {
+            if(mkdir(path, 0755) < 0 && errno != EEXIST) {
+                drop_groot();
+                drop_root();
+                fprintf(stderr, _("Error: could not create directory %s: %s.\n"),
+                        path, strerror(errno));
+                free(path);
+                return -1;
+            }
+        }
+
+        *cursor = saved;
+    }
+
+    drop_groot();
+    drop_root();
+
+    dirfd = open(dir, O_DIRECTORY | O_RDONLY, 0);
+    if(dirfd < 0) {
+        fprintf(stderr, _("Error: could not open directory %s: %s\n"), dir,
+                strerror(errno));
+        free(path);
+        return -1;
+    }
+
+    free(path);
+
+    if(create_stamp) {
+        int stampfile;
+
+        get_root();
+        get_groot();
+        stampfile =
+            openat(dirfd, CREATED_DIR_STAMP, O_CREAT | O_WRONLY | O_EXCL, 0600);
+        drop_groot();
+        drop_root();
+
+        if(stampfile < 0) {
+            fprintf(stderr,
+                    _("Error: could not create stamp file in directory "
+                      "%s: %s.\n"),
+                    dir, strerror(errno));
+            close(dirfd);
+            return -1;
+        }
+        close(stampfile);
+    }
+
+    return dirfd;
 }
 
 int
@@ -550,8 +622,16 @@ lock_dir(const char *dir)
 {
     int f;
     char *lockfile = make_lock_path(LOCKDIR, dir);
+    int lockdir_fd;
     if(!lockfile)
         return -1; /* name too long */
+
+    lockdir_fd = assert_dir(LOCKDIR, 0);
+    if(lockdir_fd < 0) {
+        free(lockfile);
+        return -1;
+    }
+    close(lockdir_fd);
 
     get_root();
     f = creat(lockfile, 0600);

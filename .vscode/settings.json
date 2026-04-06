@@ -1,0 +1,10 @@
+{
+	"C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+	"C_Cpp.default.compilerPath": "/usr/bin/gcc",
+	"C_Cpp.formatting": "Default",
+	"C_Cpp.linting.enabled": true,
+	"C_Cpp.intelliSenseEngine": "default",
+	"[c]": {
+		"editor.formatOnSave": true
+	}
+}

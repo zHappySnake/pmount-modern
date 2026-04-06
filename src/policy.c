@@ -412,7 +412,7 @@ fstab_has_device(const char *fname, const char *device, char *mntpt, int *uid)
 {
     FILE *f;
     struct mntent *entry;
-    char *pathbuf_arg;
+    char *pathbuf_arg = NULL;
     static char fstab_device[PATH_MAX];
     const char *realdev_arg;
 
@@ -431,7 +431,7 @@ fstab_has_device(const char *fname, const char *device, char *mntpt, int *uid)
     }
 
     while((entry = getmntent(f)) != NULL) {
-        char *pathbuf, *realdev;
+        char *pathbuf = NULL, *realdev;
         snprintf(fstab_device, sizeof(fstab_device), "%s", entry->mnt_fsname);
 
         if((pathbuf = realpath(fstab_device, NULL)))
@@ -479,10 +479,11 @@ fstab_has_mntpt(const char *fname, const char *mntpt, char **device)
 {
     FILE *f;
     struct mntent *entry;
-    char *realmntptbuf;
+    char *realmntptbuf = NULL;
     const char *realmntpt, *fstabmntpt;
     int rc = 0;
-    *device = NULL;
+    if(device)
+        *device = NULL;
 
     /* resolve symlinks, if possible */
     if((realmntptbuf = realpath(mntpt, NULL)))
@@ -496,7 +497,7 @@ fstab_has_mntpt(const char *fname, const char *mntpt, char **device)
     }
 
     while((entry = getmntent(f)) != NULL) {
-        char *fstabmntptbuf;
+        char *fstabmntptbuf = NULL;
         /* resolve symlinks, if possible */
         if((fstabmntptbuf = realpath(entry->mnt_dir, NULL)))
             fstabmntpt = fstabmntptbuf;
